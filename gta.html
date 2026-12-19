@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTA Dhaka - 500 Missions Full Game</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{background:#000;color:#fff;font-family:Arial;overflow:hidden}
+#hud{position:fixed;top:0;left:0;right:0;padding:10px 10px;display:flex;justify-content:space-between;z-index:10;background:linear-gradient(#000c,transparent);font-weight:900;font-size:13px;flex-wrap:wrap;gap:5px}
+#missionBox{position:fixed;top:52px;left:12px;background:#000d;padding:12px;border-radius:12px;font-size:13px;line-height:1.7;z-index:10;max-width:300px;border:1px solid #facc15}
+#missionBox b{color:#facc15}
+#shop{position:fixed;top:52px;right:12px;background:#000d;padding:10px;border-radius:12px;z-index:10;font-size:12px;display:none;width:230px}
+#shop button{display:block;width:100%;margin:5px 0;padding:9px;border:none;border-radius:8px;font-weight:900;cursor:pointer}
+canvas{display:block}
+#controls{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:11px;color:#aaa;z-index:10}
+#start{position:fixed;inset:0;background:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:100}
+#start h1{font-size:42px;color:#facc15}#start h1 span{color:#22c55e}#start p{color:#cbd5e1;margin:12px 0;line-height:1.8}
+#start button{padding:15px 35px;background:#22c55e;color:#000;border:none;border-radius:12px;font-weight:900;font-size:19px;cursor:pointer}
+#gameover{position:fixed;inset:0;background:#000e;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:100;text-align:center;padding:20px}
+#gameover h1{font-size:42px;color:#ff4757}#gameover button{padding:14px 28px;background:#facc15;border:none;border-radius:10px;font-weight:900;font-size:17px;margin-top:15px;cursor:pointer}
+.mbtn{position:fixed;bottom:40px;z-index:20;width:52px;height:52px;border-radius:50%;border:none;font-size:20px;background:#ffffff22;color:#fff}
+#btnUp{left:15px;bottom:105px}#btnDown{left:15px;bottom:35px}#btnLeft{left:75px;bottom:70px}#btnRight{left:135px;bottom:70px}
+#btnCar{right:15px;bottom:135px;background:#facc15;color:#000;width:62px;height:62px;font-size:12px}
+#btnGun{right:85px;bottom:135px;background:#dc2626;width:62px;height:62px;font-size:12px}
+#btnPunch{right:155px;bottom:135px;background:#2563eb;width:62px;height:62px;font-size:12px}
+#btnShop{right:15px;bottom:205px;background:#9333ea;width:62px;height:62px;font-size:12px}
+</style>
+</head>
+<body>
+<div id="hud"><span>💰 <span id="money">5000</span></span><span>❤️ <span id="hp">100</span></span><span>🔫 <span id="ammo">20</span></span><span>⭐ <span id="stars">0</span></span><span>🚗 <span id="speed">0</span></span><span>🏠 <span id="house">0</span></span><span>🎯 <span id="missionCount">1/500</span></span></div>
+<div id="missionBox"><b id="missionTitle">🎯 মিশন ১</b><br><span id="missionText">লোড হচ্ছে...</span><br>Progress: <span id="missionProg">0/1</span><br>Reward: <span id="missionReward">৳ 5000</span></div>
+<div id="shop"><b>🛒 SHOP</b><br><button style="background:#facc15" onclick="buyGun()">🔫 বন্দুক কিনো - ৳3000</button><button style="background:#22c55e" onclick="buyAmmo()">🔫 গুলি কিনো (20) - ৳1000</button><button style="background:#38bdf8" onclick="buyHealth()">❤️ Health Full - ৳2000</button><button style="background:#a855f7;color:#fff" onclick="buyHouse()">🏠 বাড়ি কিনো - ৳50000</button><button style="background:#fff" onclick="document.getElementById('shop').style.display='none'">✕ বন্ধ করো</button></div>
+<canvas id="game"></canvas>
+<div id="controls">PC: WASD = চলো | E = গাড়ি/বাইক | F = গুলি | Space = মারো | B = দোকান | মোবাইল: বাটন চাপো</div>
+<button class="mbtn" id="btnUp">⬆️</button><button class="mbtn" id="btnDown">⬇️</button><button class="mbtn" id="btnLeft">⬅️</button><button class="mbtn" id="btnRight">➡️</button>
+<button class="mbtn" id="btnCar">🚗 CAR</button><button class="mbtn" id="btnGun">🔫 GUN</button><button class="mbtn" id="btnPunch">👊 মারো</button><button class="mbtn" id="btnShop">🛒 SHOP</button>
+<div id="start"><h1>GTA <span>DHAKA</span></h1><p>🎯 ৫০০ মিশন • 🔫 বন্দুক • 🏍️ বাইক • 🏠 বাড়ি<br>🚓 পুলিশ • 💰 টাকা • ⭐ Wanted<br><br>তুমি ঢাকার সবচেয়ে বড় গ্যাংস্টার হবে!</p><button onclick="startGame()">▶️ GAME START</button></div>
+<div id="gameover"><h1>💀 WASTED!</h1><p id="overText"></p><button onclick="location.reload()">🔄 আবার খেলো</button></div>
+<script>
+const canvas=document.getElementById("game"), ctx=canvas.getContext("2d");
+function resize(){canvas.width=innerWidth; canvas.height=innerHeight;} resize(); addEventListener("resize",resize);
+let player={x:400,y:400,angle:0,hp:100,inCar:null,hasGun:false};
+let money=5000, ammo=20, score=0, stars=0, keys={}, houseCount=0, kills=0, gunKills=0, coinsCollected=0, carsStolen=0, bikesRidden=0, missionsDone=0;
+let bullets=[], cars=[], bikes=[], peoples=[], polices=[], coins=[], buildings=[];
+for(let i=0;i<10;i++) cars.push({x:Math.random()*2000,y:Math.random()*2000,color:["#ef4444","#3b82f6","#facc15","#22c55e","#a855f7","#fff"][i%6],angle:Math.random()*6,speed:0,type:"car"});
+for(let i=0;i<6;i++) bikes.push({x:Math.random()*2000,y:Math.random()*2000,color:"#f97316",angle:Math.random()*6,speed:0,type:"bike"});
+for(let i=0;i<30;i++) peoples.push({x:Math.random()*2000,y:Math.random()*2000,alive:true});
+for(let i=0;i<25;i++) coins.push({x:Math.random()*2000,y:Math.random()*2000,taken:false});
+for(let x=0;x<2000;x+=240) for(let y=0;y<2000;y+=240){ if(Math.random()>0.5) buildings.push({x:x+50,y:y+50,w:130,h:130,color:["#1e293b","#334155","#475569"][Math.floor(Math.random()*3)]}); }
+// ===== 500 MISSIONS AUTO GENERATOR =====
+function generate500Missions(){
+  let arr=[];
+  let types=[
+    {name:"গাড়ি চোর", icon:"🚗", need:1},
+    {name:"কয়েন শিকারি", icon:"💰", need:5},
+    {name:"গ্যাংস্টার", icon:"👊", need:3},
+    {name:"পুলিশ থেকে পালাও", icon:"🚓", need:3},
+    {name:"বড়লোক", icon:"🏠", need:10000},
+    {name:"শুটার", icon:"🔫", need:2},
+    {name:"বাইক রাইডার", icon:"🏍️", need:1},
+    {name:"ব্যাংক ডাকাত", icon:"🏦", need:20000},
+  ];
+  for(let i=1;i<=500;i++){
+    let t=types[(i-1)%types.length];
+    let level=Math.floor((i-1)/50)+1;
+    let need=t.need+(level-1)*2;
+    if(t.name==="বড়লোক"||t.name==="ব্যাংক ডাকাত") need=t.need*level;
+    if(t.name==="পুলিশ থেকে পালাও") need=Math.min(5,2+level-1);
+    let reward=5000+(i*500)+(level*2000);
+    let title=`🎯 মিশন ${i}: ${t.icon} ${t.name} - লেভেল ${level}`;
+    let desc="";
+    if(t.name==="গাড়ি চোর") desc=`${need}টা গাড়ি চুরি করো (CAR বাটন)`;
+    if(t.name==="কয়েন শিকারি") desc=`${need}টা 💰 কয়েন কালেক্ট করো`;
+    if(t.name==="গ্যাংস্টার") desc=`${need} জন মানুষকে মারো (👊 / 🔫)`;
+    if(t.name==="পুলিশ থেকে পালাও") desc=`Wanted ⭐ ${need} করো আর পালাও`;
+    if(t.name==="বড়লোক") desc=`মোট ৳${need.toLocaleString("bn-BD")} টাকা কামাও`;
+    if(t.name==="শুটার") desc=`গুলি করে ${need} জনকে মারো - আগে SHOP থেকে বন্দুক কিনো`;
+    if(t.name==="বাইক রাইডার") desc=`${need}টা বাইক চালাও`;
+    if(t.name==="ব্যাংক ডাকাত") desc=`মোট ৳${need.toLocaleString("bn-BD")} টাকা কামাও - ব্যাংক ডাকাতি!`;
+    arr.push({title:title, text:desc, prog:`0/${need}`, reward:reward, type:t.name, need:need, level:level});
+  }
+  return arr;
+}
+const missions=generate500Missions();
+let curMission=0;
+function updateMissionUI(){
+  if(curMission>=500){
+    document.getElementById("missionTitle").innerText="🏆 ৫০০ মিশন শেষ! তুমি LEGEND!";
+    document.getElementById("missionText").innerText="তুমি ঢাকার KING 👑👑👑";
+    document.getElementById("missionProg").innerText="500/500";
+    document.getElementById("missionReward").innerText="👑 LEGEND";
+    return;
+  }
+  let m=missions[curMission];
+  document.getElementById("missionTitle").innerText=m.title;
+  document.getElementById("missionText").innerText=m.text;
+  document.getElementById("missionReward").innerText="৳ "+m.reward.toLocaleString("bn-BD");
+  let prog=0;
+  if(m.type==="গাড়ি চোর") prog=carsStolen;
+  if(m.type==="কয়েন শিকারি") prog=coinsCollected;
+  if(m.type==="গ্যাংস্টার") prog=kills;
+  if(m.type==="পুলিশ থেকে পালাও") prog=stars;
+  if(m.type==="বড়লোক") prog=money;
+  if(m.type==="শুটার") prog=gunKills;
+  if(m.type==="বাইক রাইডার") prog=bikesRidden;
+  if(m.type==="ব্যাংক ডাকাত") prog=money;
+  document.getElementById("missionProg").innerText=prog+"/"+m.need+" | মিশন "+(curMission+1)+"/500";
+  document.getElementById("missionCount").innerText=(curMission+1)+"/500";
+  let done=false;
+  if(m.type==="গাড়ি চোর" && carsStolen>=m.need) done=true;
+  if(m.type==="কয়েন শিকারি" && coinsCollected>=m.need) done=true;
+  if(m.type==="গ্যাংস্টার" && kills>=m.need) done=true;
+  if(m.type==="পুলিশ থেকে পালাও" && stars>=m.need) done=true;
+  if(m.type==="বড়লোক" && money>=m.need) done=true;
+  if(m.type==="শুটার" && gunKills>=m.need) done=true;
+  if(m.type==="বাইক রাইডার" && bikesRidden>=m.need) done=true;
+  if(m.type==="ব্যাংক ডাকাত" && money>=m.need) done=true;
+  if(done){
+    money+=m.reward; score+=1000; missionsDone++; curMission++;
+    if(m.type==="গাড়ি চোর") carsStolen=0;
+    if(m.type==="কয়েন শিকারি") coinsCollected=0;
+    if(m.type==="গ্যাংস্টার") kills=0;
+    if(m.type==="শুটার") gunKills=0;
+    if(m.type==="বাইক রাইডার") bikesRidden=0;
+    alert("🎉 মিশন "+curMission+" শেষ! +৳"+m.reward.toLocaleString("bn-BD")+" পাইছো!");
+    if(curMission<500) updateMissionUI();
+    else updateMissionUI();
+  }
+}
+function startGame(){ document.getElementById("start").style.display="none"; requestAnimationFrame(loop); }
+addEventListener("keydown",e=>{ keys[e.key.toLowerCase()]=true; if(e.key===" ") punch(); if(e.key.toLowerCase()==="e") toggleVehicle(); if(e.key.toLowerCase()==="f") shoot(); if(e.key.toLowerCase()==="b") toggleShop(); });
+addEventListener("keyup",e=>{ keys[e.key.toLowerCase()]=false; });
+function bind(id,key,fn){ const el=document.getElementById(id); el.addEventListener("touchstart",e=>{e.preventDefault(); if(fn) fn(); else keys[key]=true;}); el.addEventListener("touchend",()=>{ if(!fn) keys[key]=false; }); }
+bind("btnUp","w"); bind("btnDown","s"); bind("btnLeft","a"); bind("btnRight","d");
+bind("btnCar",null,()=>toggleVehicle()); bind("btnGun",null,()=>shoot()); bind("btnPunch",null,()=>punch()); bind("btnShop",null,()=>toggleShop());
+function toggleShop(){ let s=document.getElementById("shop"); s.style.display=s.style.display==="block"?"none":"block"; }
+function buyGun(){ if(money>=3000 && !player.hasGun){ money-=3000; player.hasGun=true; alert("🔫 বন্দুক কিনছো!"); } else if(player.hasGun) alert("বন্দুক আগেই আছে!"); else alert("টাকা কম!"); }
+function buyAmmo(){ if(money>=1000){ money-=1000; ammo+=20; } else alert("টাকা কম!"); }
+function buyHealth(){ if(money>=2000){ money-=2000; player.hp=100; } else alert("টাকা কম!"); }
+function buyHouse(){ if(money>=50000){ money-=50000; houseCount++; alert("🏠 বাড়ি কিনছো! এখন তুমি বড়লোক!"); updateMissionUI(); } else alert("টাকা কম! ৫০,০০০ লাগবে"); }
+function toggleVehicle(){
+  if(player.inCar){ player.inCar=null; return; }
+  let v=[...cars,...bikes].find(c=>Math.hypot(c.x-player.x,c.y-player.y)<55);
+  if(v){ player.inCar=v; if(v.type==="bike") bikesRidden++; else carsStolen++; stars=Math.min(5,stars+1); updateMissionUI(); }
+}
+function punch(){
+  if(player.inCar) return;
+  let t=peoples.find(p=>p.alive && Math.hypot(p.x-player.x,p.y-player.y)<48);
+  if(t){ t.alive=false; money+=500; kills++; score+=100; stars=Math.min(5,stars+1); updateMissionUI(); }
+}
+function shoot(){
+  if(!player.hasGun || ammo<=0){ if(!player.hasGun) alert("আগে SHOP থেকে বন্দুক কিনো!"); return; }
+  ammo--; let a=player.angle;
+  bullets.push({x:player.x+Math.cos(a)*20, y:player.y+Math.sin(a)*20, vx:Math.cos(a)*14, vy:Math.sin(a)*14, life:40});
+}
+function gameOver(){ document.getElementById("overText").innerText=`Score: ${score} | টাকা: ${money} | মিশন: ${missionsDone}/500 | Kill: ${kills}`; document.getElementById("gameover").style.display="flex"; }
+function loop(){
+  let dx=0,dy=0; if(keys["w"]||keys["arrowup"]) dy-=1; if(keys["s"]||keys["arrowdown"]) dy+=1; if(keys["a"]||keys["arrowleft"]) dx-=1; if(keys["d"]||keys["arrowright"]) dx+=1;
+  if(dx||dy){ let l=Math.hypot(dx,dy); dx/=l; dy/=l; if(!player.inCar) player.angle=Math.atan2(dy,dx); }
+  if(player.inCar){
+    let max=player.inCar.type==="bike"?11:9;
+    if(keys["w"]||keys["arrowup"]) player.inCar.speed=Math.min(max,player.inCar.speed+0.4);
+    else if(keys["s"]||keys["arrowdown"]) player.inCar.speed=Math.max(-3,player.inCar.speed-0.4);
+    else player.inCar.speed*=0.96;
+    if(keys["a"]||keys["arrowleft"]) player.inCar.angle-=0.06*player.inCar.speed/5;
+    if(keys["d"]||keys["arrowright"]) player.inCar.angle+=0.06*player.inCar.speed/5;
+    player.inCar.x+=Math.cos(player.inCar.angle)*player.inCar.speed; player.inCar.y+=Math.sin(player.inCar.angle)*player.inCar.speed;
+    player.x=player.inCar.x; player.y=player.inCar.y; player.angle=player.inCar.angle;
+  } else { player.x+=dx*3.2; player.y+=dy*3.2; }
+  player.x=Math.max(20,Math.min(1980,player.x)); player.y=Math.max(20,Math.min(1980,player.y));
+  coins.forEach(c=>{ if(!c.taken && Math.hypot(c.x-player.x,c.y-player.y)<35){ c.taken=true; money+=1000; coinsCollected++; score+=50; updateMissionUI(); if(coins.filter(x=>!x.taken).length<5){ for(let i=0;i<10;i++) coins.push({x:Math.random()*2000,y:Math.random()*2000,taken:false}); } } });
+  bullets.forEach((b,i)=>{ b.x+=b.vx; b.y+=b.vy; b.life--; if(b.life<=0) bullets.splice(i,1);
+    peoples.forEach(p=>{ if(p.alive && Math.hypot(p.x-b.x,p.y-b.y)<20){ p.alive=false; money+=800; kills++; gunKills++; score+=150; stars=Math.min(5,stars+1); b.life=0; updateMissionUI(); if(peoples.filter(x=>x.alive).length<5){ for(let k=0;k<15;k++) peoples.push({x:Math.random()*2000,y:Math.random()*2000,alive:true}); } } });
+    polices.forEach((pl,pi)=>{ if(Math.hypot(pl.x-b.x,pl.y-b.y)<22){ polices.splice(pi,1); money+=1000; score+=200; } });
+  });
+  if(stars>0 && Math.random()<0.012*stars) polices.push({x:player.x+(Math.random()<0.5?-350:350), y:player.y+(Math.random()<0.5?-350:350)});
+  polices.forEach(p=>{ let a=Math.atan2(player.y-p.y,player.x-p.x); p.x+=Math.cos(a)*(2.2+stars*0.4); p.y+=Math.sin(a)*(2.2+stars*0.4); if(Math.hypot(p.x-player.x,p.y-player.y)<36) player.hp-=0.4; });
+  if(Math.random()<0.002 && stars>0) stars=Math.max(0,stars-1);
+  if(player.hp<=0) return gameOver();
+  let camX=player.x-canvas.width/2, camY=player.y-canvas.height/2;
+  ctx.fillStyle="#14532d"; ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.save(); ctx.translate(-camX,-camY);
+  ctx.fillStyle="#334155"; for(let i=0;i<2000;i+=240){ ctx.fillRect(i,0,80,2000); ctx.fillRect(0,i,2000,80); }
+  ctx.fillStyle="#facc15"; for(let i=0;i<2000;i+=240) for(let j=0;j<2000;j+=40) ctx.fillRect(i+38,j,4,18);
+  buildings.forEach(b=>{ ctx.fillStyle=b.color; ctx.fillRect(b.x,b.y,b.w,b.h); ctx.fillStyle="#fff"; ctx.font="12px Arial"; ctx.fillText("🏢",b.x+50,b.y+65); });
+  if(houseCount>0){ ctx.fillStyle="#facc15"; ctx.fillRect(100,100,140,100); ctx.fillStyle="#000"; ctx.font="bold 14px Arial"; ctx.fillText("🏠 MY HOUSE",110,155); }
+  coins.forEach(c=>{ if(!c.taken){ ctx.font="22px Arial"; ctx.fillText("💰",c.x-11,c.y+8); } });
+  cars.forEach(c=>{ ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(c.angle); ctx.fillStyle=c.color; ctx.fillRect(-26,-13,52,26); ctx.fillStyle="#0f172a"; ctx.fillRect(-10,-11,20,22); ctx.restore(); });
+  bikes.forEach(b=>{ ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(b.angle); ctx.font="22px Arial"; ctx.fillText("🏍️",-12,8); ctx.restore(); });
+  peoples.forEach(p=>{ if(p.alive){ ctx.font="20px Arial"; ctx.fillText("🚶",p.x-10,p.y+8); } });
+  polices.forEach(p=>{ ctx.font="24px Arial"; ctx.fillText("🚓",p.x-12,p.y+8); });
+  bullets.forEach(b=>{ ctx.fillStyle="#facc15"; ctx.beginPath(); ctx.arc(b.x,b.y,4,0,7); ctx.fill(); });
+  ctx.save(); ctx.translate(player.x,player.y); ctx.rotate(player.angle);
+  if(player.inCar){ ctx.font="26px Arial"; ctx.fillText(player.inCar.type==="bike"?"🏍️":"🚗",-13,10); } else { ctx.font="26px Arial"; ctx.fillText(player.hasGun?"🔫🧍":"🧍",-13,10); }
+  ctx.restore(); ctx.restore();
+  document.getElementById("money").innerText=money.toLocaleString("bn-BD");
+  document.getElementById("hp").innerText=Math.floor(player.hp);
+  document.getElementById("ammo").innerText=ammo;
+  document.getElementById("stars").innerText=stars;
+  document.getElementById("speed").innerText=player.inCar?Math.abs(Math.floor(player.inCar.speed*12)):0;
+  document.getElementById("house").innerText=houseCount;
+  updateMissionUI();
+  requestAnimationFrame(loop);
+}
+updateMissionUI();
+</script>
+</body>
+</html>
