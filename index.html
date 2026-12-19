@@ -2,181 +2,166 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GTA Dhaka 3D - Real City</title>
+<title>শেরু ভাই - চা থেকে কোটিপতি</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}body{overflow:hidden;font-family:Arial;background:#000;color:#fff}
-#hud{position:fixed;top:0;left:0;right:0;padding:12px;display:flex;justify-content:space-between;z-index:10;background:linear-gradient(#000c,transparent);font-weight:900;font-size:14px}
-#mission{position:fixed;top:50px;left:12px;background:#000c;padding:12px;border-radius:12px;font-size:13px;line-height:1.7;max-width:280px;border:1px solid #facc15;z-index:10}
-#mission b{color:#facc15}
-#joy{position:fixed;bottom:30px;left:20px;width:110px;height:110px;background:#ffffff22;border-radius:50%;z-index:10}
-#knob{position:absolute;left:35px;top:35px;width:40px;height:40px;background:#fff;border-radius:50%}
-.btn{position:fixed;z-index:10;width:60px;height:60px;border-radius:50%;border:none;font-weight:900;font-size:13px}
-#btnCar{right:20px;bottom:100px;background:#facc15}#btnRun{right:90px;bottom:100px;background:#22c55e}#btnPunch{right:160px;bottom:100px;background:#dc2626;color:#fff}
-#start{position:fixed;inset:0;background:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:100}
-#start h1{font-size:40px;color:#facc15}#start h1 span{color:#22c55e}#start p{color:#cbd5e1;margin:12px;line-height:1.8}
-#start button{padding:15px 35px;background:#22c55e;border:none;border-radius:12px;font-weight:900;font-size:19px;cursor:pointer}
-#loading{position:fixed;inset:0;background:#000;display:none;align-items:center;justify-content:center;z-index:99;font-size:18px}
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial;background:#0f172a;color:#fff;padding:12px}
+.wrap{max-width:560px;margin:auto}
+.top{background:linear-gradient(120deg,#f59e0b,#dc2626);padding:16px;border-radius:16px;text-align:center}
+.top h1{font-size:28px}.top p{font-size:13px;margin-top:5px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0}
+.stat{background:#1e293b;padding:12px;border-radius:12px;text-align:center}.stat b{font-size:20px;display:block}.stat small{color:#94a3b8}
+.card{background:#1e293b;border-radius:16px;padding:16px;margin-bottom:12px}
+.card h3{margin-bottom:8px}.card p{font-size:13px;color:#cbd5e1;line-height:1.6}
+button{width:100%;padding:13px;border:none;border-radius:10px;font-weight:900;cursor:pointer;font-size:15px;margin-top:8px}
+.btn-yellow{background:#facc15;color:#000}.btn-green{background:#22c55e;color:#fff}.btn-blue{background:#2563eb;color:#fff}.btn-red{background:#dc2626;color:#fff}.btn-purple{background:#9333ea;color:#fff}
+.shop-item{display:flex;justify-content:space-between;align-items:center;background:#0f172a;padding:12px;border-radius:12px;margin:8px 0}.shop-item b{font-size:14px}.shop-item small{display:block;color:#94a3b8;font-size:11px}.shop-item button{width:auto;padding:9px 14px;font-size:13px;margin:0}
+.log{height:130px;overflow-y:auto;background:#0f172a;border-radius:10px;padding:10px;font-size:13px;line-height:1.7}
+.log p{border-bottom:1px dashed #334155;padding:3px 0}
+.dialog{background:#facc15;color:#000;padding:12px;border-radius:12px;font-weight:bold;font-size:14px;line-height:1.6;margin-bottom:12px}
+.progress{height:10px;background:#334155;border-radius:10px;overflow:hidden;margin:8px 0}.fill{height:100%;background:#22c55e}
+.rank{text-align:center;font-size:18px;font-weight:900;color:#facc15;margin:8px 0}
+.hidden{display:none}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
-<div id="hud"><span>💰 <span id="money">5000</span></span><span>❤️ <span id="hp">100</span></span><span>⭐ <span id="stars">0</span></span><span>🚗 <span id="speed">0</span></span><span>🎯 <span id="missionCount">1/500</span></span></div>
-<div id="mission"><b id="mTitle">🎯 মিশন ১: ঢাকা ঘুরো</b><br><span id="mText">WASD / জয়স্টিক দিয়ে শহরে হাঁটো, গাড়ির কাছে গিয়ে CAR চাপো</span></div>
-<div id="joy"><div id="knob"></div></div>
-<button class="btn" id="btnCar">🚗 CAR</button><button class="btn" id="btnRun">🏃 দৌড়</button><button class="btn" id="btnPunch">👊 মারো</button>
-<div id="start"><h1>GTA <span>DHAKA 3D</span></h1><p>🏙️ আসল 3D ঢাকা শহর<br>🧍 3D মানুষ • 🚗 3D গাড়ি • 🚓 পুলিশ<br>🎯 500 মিশন • 💰 টাকা<br><br>ক্যামেরা GTA V এর মতো পিছন থেকে দেখবে</p><button onclick="startGame()">▶️ 3D GAME START</button><p style="font-size:12px;color:#94a3b8">PC হলে WASD দিয়ে খেলো, মোবাইলে জয়স্টিক</p></div>
-<div id="loading">🏙️ ঢাকা শহর লোড হচ্ছে...</div>
+<div class="wrap">
+<div class="top"><h1>😎 শেরু ভাই</h1><p>🍵 চায়ের দোকান থেকে কোটিপতি! | ঢাকা, বাংলাদেশ</p></div>
+<div class="rank" id="rank">🏆 র‍্যাংক: ফুটপাতের চা-ওয়ালা</div>
+<div class="stats">
+<div class="stat"><small>💰 টাকা</small><b id="money">৫০০</b></div>
+<div class="stat"><small>🍵 চা বিক্রি</small><b id="teaCount">0</b></div>
+<div class="stat"><small>⭐ খ্যাতি</small><b id="fame">0</b></div>
+</div>
+<div class="dialog" id="dialog">🗣️ শেরু ভাই: "কিরে মামা, কি খবর? আমি ঢাকায় আইছি ৫০০ টাকা লইয়া। চা বেচমু, বড়লোক হমু! চা খাবি?"</div>
+
+<div class="card">
+<h3>🍵 চা বিক্রি করো</h3>
+<p>এক কাপ চা = ১০ টাকা লাভ। যত বেশি চা বেচবা, তত খ্যাতি বাড়বে।</p>
+<button class="btn-yellow" onclick="sellTea()">🍵 চা বেচো (+১০ টাকা)</button>
+<button class="btn-green" onclick="sellTea10()">🍵🍵🍵 ১০ কাপ চা বেচো (+১০০ টাকা)</button>
+<div class="progress"><div class="fill" id="fameBar" style="width:0%"></div></div>
+<p style="text-align:center;font-size:12px">খ্যাতি বাড়লে কাস্টমার বাড়বে!</p>
+</div>
+
+<div class="card">
+<h3>🛒 ব্যবসা কিনো - শেরু ভাইয়ের সাম্রাজ্য</h3>
+<div id="shopList"></div>
+</div>
+
+<div class="card">
+<h3>👨‍💼 কর্মচারী রাখো</h3>
+<p>কর্মচারী রাখলে তুমি না থাকলেও টাকা আসবে! প্রতি সেকেন্ডে টাকা দিবে।</p>
+<button class="btn-blue" onclick="hireWorker()">👨‍💼 কর্মচারী রাখো - ৳১,০০০ (প্রতি সেকেন্ডে +৫ টাকা)</button>
+<p style="margin-top:8px">কর্মচারী: <b id="workerCount">0</b> জন | প্রতি সেকেন্ডে: <b id="perSec">0</b> টাকা</p>
+</div>
+
+<div class="card">
+<h3>🚓 পুলিশ মামা আসছে!</h3>
+<p id="policeText">পুলিশ এখনো আসে নাই। ব্যবসা বড় হইলে পুলিশ আসবে!</p>
+<button class="btn-red hidden" id="policeBtn" onclick="payPolice()">🚓 পুলিশকে ৫০০ টাকা ঘুষ দাও</button>
+</div>
+
+<div class="card">
+<h3>📖 শেরু ভাইয়ের ডায়েরি</h3>
+<div class="log" id="log"></div>
+</div>
+
+<div class="card hidden" id="winBox">
+<h3 style="text-align:center;color:#facc15">🏆 তুমি কোটিপতি হয়ে গেছো!</h3>
+<p style="text-align:center">শেরু ভাই এখন ঢাকার সবচেয়ে বড় ব্যবসায়ী! 👑<br>সবাই বলে: "শেরু ভাই, তুমি তো লিজেন্ড!"</p>
+<button class="btn-yellow" onclick="location.reload()">🔄 আবার শুরু করো</button>
+</div>
+</div>
+
 <script>
-let scene, camera, renderer, player, cars=[], peoples=[], buildings=[], coins=[];
-let keys={}, money=5000, hp=100, stars=0, inCar=null, joyX=0, joyY=0, isRunning=false;
-let playerSpeed=0.15;
-
-function startGame(){
-  document.getElementById("start").style.display="none";
-  document.getElementById("loading").style.display="flex";
-  setTimeout(init, 300);
-}
-function init(){
-  scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x87ceeb);
-  scene.fog=new THREE.Fog(0x87ceeb, 60, 220);
-  camera=new THREE.PerspectiveCamera(65, innerWidth/innerHeight, 0.1, 1000);
-  renderer=new THREE.WebGLRenderer({antialias:true});
-  renderer.setSize(innerWidth, innerHeight);
-  renderer.shadowMap.enabled=true;
-  document.body.appendChild(renderer.domElement);
-
-  // আলো - দিনের বেলা ঢাকা
-  let sun=new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(50,100,50); sun.castShadow=true; scene.add(sun);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.6));
-
-  // মাটি - ঢাকা শহর
-  let ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400), new THREE.MeshLambertMaterial({color:0x2d5016}));
-  ground.rotation.x=-Math.PI/2; scene.add(ground);
-
-  // রাস্তা - গ্রিড
-  for(let i=-160;i<=160;i+=40){
-    let r1=new THREE.Mesh(new THREE.BoxGeometry(400,0.1,10), new THREE.MeshLambertMaterial({color:0x333333})); r1.position.set(0,0.05,i); scene.add(r1);
-    let r2=new THREE.Mesh(new THREE.BoxGeometry(10,0.1,400), new THREE.MeshLambertMaterial({color:0x333333})); r2.position.set(i,0.05,0); scene.add(r2);
-    // হলুদ দাগ
-    for(let j=-190;j<190;j+=12){ let dash=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.12,3), new THREE.MeshBasicMaterial({color:0xfacc15})); dash.position.set(0,0.1,i); dash.position.x=j; if(i!==0) dash.position.set(i,0.1,j); scene.add(dash); }
-  }
-
-  // 3D বিল্ডিং - ঢাকার মতো উঁচু বিল্ডিং
-  let bColors=[0x94a3b8,0x64748b,0x475569,0x7c3aed,0xdc2626,0x0891b2,0xea580c];
-  for(let x=-160;x<=160;x+=40) for(let z=-160;z<=160;z+=40){
-    if(Math.random()>0.4 && Math.abs(x)>15 && Math.abs(z)>15){
-      let h=8+Math.random()*28;
-      let b=new THREE.Mesh(new THREE.BoxGeometry(16,h,16), new THREE.MeshLambertMaterial({color:bColors[Math.floor(Math.random()*bColors.length)]}));
-      b.position.set(x+20,h/2,z+20); b.castShadow=true; scene.add(b); buildings.push(b);
-      // বিল্ডিং এর জানালা - সাইনবোর্ড
-      let sign=new THREE.Mesh(new THREE.BoxGeometry(10,2,0.5), new THREE.MeshBasicMaterial({color:0xfacc15}));
-      sign.position.set(x+20,h-2,z+28.2); scene.add(sign);
-    }
-  }
-  // বসুন্ধরা সিটি / যমুনা ফিউচার পার্ক এর মতো বড় বিল্ডিং
-  let big=new THREE.Mesh(new THREE.BoxGeometry(35,55,35), new THREE.MeshLambertMaterial({color:0x1e40af}));
-  big.position.set(-60,27.5,-60); big.castShadow=true; scene.add(big);
-  let big2=new THREE.Mesh(new THREE.BoxGeometry(30,40,30), new THREE.MeshLambertMaterial({color:0xbe123c}));
-  big2.position.set(70,20,70); scene.add(big2);
-
-  // প্লেয়ার - 3D মানুষ (GTA এর মতো)
-  let pg=new THREE.Group();
-  let body=new THREE.Mesh(new THREE.BoxGeometry(0.9,1.4,0.5), new THREE.MeshLambertMaterial({color:0x2563eb})); body.position.y=1.1; pg.add(body);
-  let head=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.7,0.7), new THREE.MeshLambertMaterial({color:0xfcd34d})); head.position.y=2.2; pg.add(head);
-  let legL=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.8,0.35), new THREE.MeshLambertMaterial({color:0x111827})); legL.position.set(-0.25,0.4,0); pg.add(legL);
-  let legR=legL.clone(); legR.position.x=0.25; pg.add(legR);
-  pg.position.set(0,0,0); scene.add(pg); player=pg;
-
-  // 3D গাড়ি
-  for(let i=0;i<12;i++){
-    let g=new THREE.Group();
-    let col=[0xef4444,0x3b82f6,0xfacc15,0x22c55e,0xffffff,0xa855f7][i%6];
-    let b=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.8,4.2), new THREE.MeshLambertMaterial({color:col})); b.position.y=0.6; g.add(b);
-    let top=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.7,2), new THREE.MeshLambertMaterial({color:0x111827})); top.position.y=1.3; g.add(top);
-    let w1=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,0.3,12), new THREE.MeshLambertMaterial({color:0x000000})); w1.rotation.z=Math.PI/2; w1.position.set(-1.1,0.4,1.3); g.add(w1);
-    let w2=w1.clone(); w2.position.x=1.1; g.add(w2);
-    let w3=w1.clone(); w3.position.z=-1.3; g.add(w3);
-    let w4=w1.clone(); w4.position.set(1.1,0.4,-1.3); g.add(w4);
-    g.position.set((Math.random()-0.5)*300,0,(Math.random()-0.5)*300);
-    g.userData={speed:0, angle:Math.random()*6};
-    scene.add(g); cars.push(g);
-  }
-  // 3D মানুষ - রাস্তায় হাঁটবে
-  for(let i=0;i<30;i++){
-    let g=new THREE.Group();
-    let b=new THREE.Mesh(new THREE.BoxGeometry(0.8,1.3,0.4), new THREE.MeshLambertMaterial({color:Math.random()>0.5?0xf97316:0xec4899})); b.position.y=1; g.add(b);
-    let h=new THREE.Mesh(new THREE.SphereGeometry(0.35,10,10), new THREE.MeshLambertMaterial({color:0xfcd34d})); h.position.y=2; g.add(h);
-    g.position.set((Math.random()-0.5)*300,0,(Math.random()-0.5)*300);
-    g.userData={alive:true, dir:Math.random()*6};
-    scene.add(g); peoples.push(g);
-  }
-  // কয়েন
-  for(let i=0;i<20;i++){
-    let c=new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.7,0.2,16), new THREE.MeshBasicMaterial({color:0xfacc15}));
-    c.rotation.x=Math.PI/2; c.position.set((Math.random()-0.5)*300,1,(Math.random()-0.5)*300); scene.add(c); coins.push(c);
-  }
-
-  document.getElementById("loading").style.display="none";
-  animate();
-}
-addEventListener("keydown",e=>{ keys[e.key.toLowerCase()]=true; if(e.key.toLowerCase()==="e") toggleCar(); if(e.key===" ") punch(); if(e.key.toLowerCase()==="shift") isRunning=true; });
-addEventListener("keyup",e=>{ keys[e.key.toLowerCase()]=false; if(e.key.toLowerCase()==="shift") isRunning=false; });
-document.getElementById("btnCar").onclick=toggleCar;
-document.getElementById("btnPunch").onclick=punch;
-document.getElementById("btnRun").ontouchstart=()=>isRunning=true; document.getElementById("btnRun").ontouchend=()=>isRunning=false;
-// জয়স্টিক
-let joy=document.getElementById("joy"), knob=document.getElementById("knob"), joyActive=false;
-joy.addEventListener("touchstart",e=>{joyActive=true;}); joy.addEventListener("touchmove",e=>{ let t=e.touches[0], r=joy.getBoundingClientRect(); joyX=(t.clientX-(r.left+55))/55; joyY=(t.clientY-(r.top+55))/55; let l=Math.hypot(joyX,joyY); if(l>1){joyX/=l; joyY/=l;} knob.style.left=(35+joyX*30)+"px"; knob.style.top=(35+joyY*30)+"px"; }); joy.addEventListener("touchend",()=>{joyX=0;joyY=0;knob.style.left="35px";knob.style.top="35px";});
-
-function toggleCar(){
-  if(inCar){ inCar=null; player.position.x+=3; return; }
-  let near=cars.find(c=>Math.hypot(c.position.x-player.position.x, c.position.z-player.position.z)<4);
-  if(near){ inCar=near; stars=Math.min(5,stars+1); document.getElementById("mText").innerText="গাড়ি পাইছো! এখন রাস্তায় ঘুরো, কয়েন কালেক্ট করো!"; }
-}
-function punch(){
-  let t=peoples.find(p=>p.userData.alive && Math.hypot(p.position.x-player.position.x, p.position.z-player.position.z)<3);
-  if(t){ t.userData.alive=false; t.visible=false; money+=500; stars=Math.min(5,stars+1); }
-}
-function animate(){
-  requestAnimationFrame(animate);
-  let mx=0, mz=0;
-  if(keys["w"]||keys["arrowup"]) mz-=1; if(keys["s"]||keys["arrowdown"]) mz+=1; if(keys["a"]||keys["arrowleft"]) mx-=1; if(keys["d"]||keys["arrowright"]) mx+=1;
-  mx+=joyX; mz+=joyY;
-  let sp=isRunning?0.35:0.18;
-  if(inCar){
-    let c=inCar;
-    if(keys["w"]||joyY<-0.3) c.userData.speed=Math.min(1.2,c.userData.speed+0.02);
-    else if(keys["s"]||joyY>0.3) c.userData.speed=Math.max(-0.4,c.userData.speed-0.02);
-    else c.userData.speed*=0.98;
-    if(keys["a"]||joyX<-0.3) c.userData.angle+=0.03; if(keys["d"]||joyX>0.3) c.userData.angle-=0.03;
-    c.position.x+=Math.sin(c.userData.angle)*c.userData.speed; c.position.z+=Math.cos(c.userData.angle)*c.userData.speed;
-    c.rotation.y=c.userData.angle;
-    player.position.copy(c.position); player.position.y=0.5; player.visible=false;
-    camera.position.set(player.position.x - Math.sin(c.userData.angle)*12, 7, player.position.z - Math.cos(c.userData.angle)*12);
-    camera.lookAt(player.position);
-    document.getElementById("speed").innerText=Math.abs(Math.floor(c.userData.speed*100));
-  } else {
-    player.visible=true;
-    player.position.x+=mx*sp; player.position.z+=mz*sp;
-    if(mx||mz) player.rotation.y=Math.atan2(mx,mz);
-    // হাঁটার অ্যানিমেশন - পা নড়বে
-    player.children[2].rotation.x+=0.2; player.children[3].rotation.x-=0.2;
-    camera.position.set(player.position.x, 6, player.position.z+9);
-    camera.lookAt(player.position.x, 1.5, player.position.z);
-    document.getElementById("speed").innerText=0;
-  }
-  // মানুষ হাঁটবে - রিয়েল মানুষের মতো
-  peoples.forEach(p=>{ if(p.userData.alive){ p.position.x+=Math.sin(p.userData.dir)*0.03; p.position.z+=Math.cos(p.userData.dir)*0.03; if(Math.random()<0.01) p.userData.dir=Math.random()*6; p.rotation.y=p.userData.dir; } });
-  // কয়েন ঘুরবে
-  coins.forEach((c,i)=>{ c.rotation.z+=0.05; if(Math.hypot(c.position.x-player.position.x, c.position.z-player.position.z)<2){ scene.remove(c); coins.splice(i,1); money+=1000; } });
-  // Wanted কমবে
-  if(Math.random()<0.002 && stars>0) stars--;
+let money=500, tea=0, fame=0, workers=0, perSec=0;
+let businesses=[
+ {id:1, name:"🍵 চায়ের দোকান", desc:"ফুটপাতে চায়ের দোকান - প্রতি ক্লিকে +১০", price:0, owned:true, income:0},
+ {id:2, name:"🥟 ফুচকা স্টল", desc:"ফুচকা বেচবা - প্রতি সেকেন্ডে +১০", price:2000, owned:false, income:10},
+ {id:3, name:"🍗 চিকেন ফ্রাই দোকান", desc:"মুরগি ভাজা - প্রতি সেকেন্ডে +২৫", price:5000, owned:false, income:25},
+ {id:4, name:"🍔 বার্গার শপ", desc:"বার্গার + চা - প্রতি সেকেন্ডে +৬০", price:12000, owned:false, income:60},
+ {id:5, name:"🍽️ রেস্টুরেন্ট", desc:"বড় রেস্টুরেন্ট - প্রতি সেকেন্ডে +১৫০", price:30000, owned:false, income:150},
+ {id:6, name:"🛍️ শপিং মল", desc:"শপিং মল - প্রতি সেকেন্ডে +৪০০", price:80000, owned:false, income:400},
+ {id:7, name:"🏢 অফিস / কোম্পানি", desc:"শেরু গ্রুপ - প্রতি সেকেন্ডে +১০০০", price:200000, owned:false, income:1000},
+ {id:8, name:"🚗 গাড়ির শোরুম", desc:"গাড়ি বেচবা - প্রতি সেকেন্ডে +৩০০০", price:500000, owned:false, income:3000},
+ {id:9, name:"🏙️ বিল্ডিং / রিয়েল এস্টেট", desc:"ঢাকায় বিল্ডিং - প্রতি সেকেন্ডে +১০০০০", price:1000000, owned:false, income:10000},
+];
+let dialogs=[
+ "কিরে মামা, চা খাবি? শেরু ভাইয়ের চা খাইলে মাথা ঠান্ডা হইয়া যাইবো!",
+ "আরে মামা, ব্যবসা করলে টাকা আসবোই! খালি হাল ছাড়া যাইবো না!",
+ "পুলিশ মামা আইছে? আরে টেনশন নাই, মামারে চা খাওয়াই দিমু!",
+ "আমি একদিন ঢাকার সবচেয়ে বড় ব্যবসায়ী হমু, দেখিস!",
+ "চা বেচতে বেচতে একদিন কোটিপতি হমু, এইডাই শেরু ভাইয়ের স্বপ্ন!",
+ "কাস্টমার হইলো লক্ষ্মী! কাস্টমাররে খুশি রাখতে হইবো!",
+];
+function addLog(t){ document.getElementById("log").innerHTML=`<p>${t}</p>`+document.getElementById("log").innerHTML; }
+function updateUI(){
   document.getElementById("money").innerText=money.toLocaleString("bn-BD");
-  document.getElementById("hp").innerText=Math.floor(hp);
-  document.getElementById("stars").innerText=stars;
-  renderer.render(scene, camera);
+  document.getElementById("teaCount").innerText=tea;
+  document.getElementById("fame").innerText=fame;
+  document.getElementById("workerCount").innerText=workers;
+  document.getElementById("perSec").innerText=perSec;
+  document.getElementById("fameBar").style.width=Math.min(100,fame/2)+"%";
+  let rank="🏆 র‍্যাংক: ফুটপাতের চা-ওয়ালা";
+  if(money>=1000000) rank="👑 র‍্যাংক: ঢাকার ডন - শেরু ভাই কোটিপতি!";
+  else if(money>=200000) rank="🏢 র‍্যাংক: বড় ব্যবসায়ী";
+  else if(money>=50000) rank="🍽️ র‍্যাংক: রেস্টুরেন্ট মালিক";
+  else if(money>=10000) rank="🛒 র‍্যাংক: দোকানদার";
+  else if(money>=2000) rank="🥟 র‍্যাংক: ফুচকা ব্যবসায়ী";
+  document.getElementById("rank").innerText=rank;
+  if(money>=1000000) document.getElementById("winBox").classList.remove("hidden");
+  renderShop();
 }
+function renderShop(){
+  let html="";
+  businesses.forEach(b=>{
+    if(b.owned) html+=`<div class="shop-item"><div><b>${b.name} ✅ কেনা হইছে</b><small>${b.desc}</small></div><span style="color:#22c55e">✔️</span></div>`;
+    else html+=`<div class="shop-item"><div><b>${b.name}</b><small>${b.desc}<br>দাম: ৳${b.price.toLocaleString("bn-BD")}</small></div><button class="btn-green" onclick="buyBusiness(${b.id})">কিনো</button></div>`;
+  });
+  document.getElementById("shopList").innerHTML=html;
+}
+function sellTea(){ money+=10; tea++; fame++; addLog(`🍵 ১ কাপ চা বেচলা! +১০ টাকা`); changeDialog(); updateUI(); checkPolice(); }
+function sellTea10(){ money+=100; tea+=10; fame+=8; addLog(`🍵 ১০ কাপ চা বেচলা! +১০০ টাকা`); changeDialog(); updateUI(); checkPolice(); }
+function changeDialog(){ document.getElementById("dialog").innerText="🗣️ শেরু ভাই: \""+dialogs[Math.floor(Math.random()*dialogs.length)]+"\""; }
+function buyBusiness(id){
+  let b=businesses.find(x=>x.id===id);
+  if(money<b.price){ alert("মামা, টাকা কম! "+b.price+" টাকা লাগবে!"); return; }
+  money-=b.price; b.owned=true; perSec+=b.income;
+  addLog(`🎉 ${b.name} কিনলা! প্রতি সেকেন্ডে +${b.income} টাকা`);
+  document.getElementById("dialog").innerText=`🗣️ শেরু ভাই: "হইছে! ${b.name} কিনা ফালাইছি! এখন টাকা আরো বেশি আসবো!"`;
+  updateUI();
+}
+function hireWorker(){
+  if(money<1000){ alert("১০০০ টাকা লাগবে!"); return; }
+  money-=1000; workers++; perSec+=5;
+  addLog(`👨‍💼 কর্মচারী রাখলা! প্রতি সেকেন্ডে +৫ টাকা`);
+  updateUI();
+}
+function checkPolice(){
+  if(fame>50 && Math.random()<0.15){
+    document.getElementById("policeText").innerText="🚨 পুলিশ মামা আসছে! দোকান বন্ধ করে দিবে! ঘুষ দাও!";
+    document.getElementById("policeBtn").classList.remove("hidden");
+    addLog(`🚨 পুলিশ আসছে! ঘুষ না দিলে দোকান বন্ধ!`);
+  }
+}
+function payPolice(){
+  if(money<500){ alert("ঘুষ দেওয়ার টাকাও নাই! চা বেচো!"); return; }
+  money-=500; document.getElementById("policeBtn").classList.add("hidden");
+  document.getElementById("policeText").innerText="😎 পুলিশ মামা চা খেয়ে চলে গেছে!";
+  addLog(`🚓 পুলিশকে ৫০০ টাকা ঘুষ দিলা, মামা খুশি!`);
+  updateUI();
+}
+// প্রতি সেকেন্ডে টাকা আসবে
+setInterval(()=>{
+  if(perSec>0){ money+=perSec; updateUI(); }
+  // র‍্যান্ডম কাস্টমার
+  if(Math.random()<0.3 && businesses.some(b=>b.owned && b.id>1)){
+    let bonus=Math.floor(Math.random()*50)+10;
+    money+=bonus; addLog(`🧑 কাস্টমার আসছে! +${bonus} টাকা`);
+  }
+},1000);
+addLog("🎉 শেরু ভাই ঢাকায় আসছে ৫০০ টাকা নিয়ে!");
+updateUI();
 </script>
 </body>
 </html>
